@@ -1,15 +1,35 @@
-<p align="center">
-  <img src="assets/cover.png" alt="auditor-ibs-cbs · Verde Terminal cover" width="100%" />
-</p>
+<p align="center"><img src="assets/gavi/cover-en.png" alt="GaviTax" width="100%"></p>
 
-[🇧🇷 Português](README.md) | **🇺🇸 English**
+<h1 align="center">GaviTax</h1>
+<p align="center"><b>Checks the new tax-reform taxes (IBS/CBS) on invoices.</b></p>
 
-# IBS/CBS Auditor: NF-e validator for the Brazil tax reform
+<div align="center">
 
-[![CI](https://github.com/gavicode/auditor-ibs-cbs/actions/workflows/ci.yml/badge.svg)](https://github.com/gavicode/auditor-ibs-cbs/actions/workflows/ci.yml)
-[![Use in the browser](https://img.shields.io/badge/use%20in%20the%20browser-free-1a7f5a)](https://gavicode.github.io/auditor-ibs-cbs/)
+[![CI](https://github.com/gavicode/GaviTax/actions/workflows/ci.yml/badge.svg)](https://github.com/gavicode/GaviTax/actions/workflows/ci.yml)
+[![Use in the browser](https://img.shields.io/badge/use%20in%20the%20browser-free-1a7f5a)](https://gavicode.github.io/GaviTax/)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+</div>
+
+<p align="center"><b>English</b> · <a href="README.md">Português</a></p>
+
+<p align="center"><a href="https://gavicode.github.io/GaviTax/"><b>👉 Try it in your browser, free</b></a></p>
+
+## ▶ See it working
+
+<a href="https://gavicode.github.io/assets/video/ibs.mp4"><img src="assets/gavi/demo.gif" alt="GaviTax demo" width="100%"></a>
+
+<sub>Click to watch the full video · 100% fictional data</sub>
+
+## In 30 seconds
+
+| | |
+|---|---|
+| **The problem** | The tax reform changes the math and nobody wants to find errors via fines. |
+| **What it does** | Auditor that reads NF-e, CT-e and NFS-e XML and checks IBS/CBS. |
+| **The result** | Mismatches flagged before they become problems. |
+| **Who it's for** | Accountants and tax teams preparing for the reform. |
 
 ## In plain words
 
@@ -21,7 +41,7 @@ Brazil's consumption tax reform introduced a dual VAT made of two new taxes, **I
 
 This tool reads the XML files, one or thousands at a time, and tells you **what is wrong, on which item, how to fix it and which SEFAZ rejection it causes**. Each finding cites the rule and page of the official technical note (NT 2025.002-RTC v1.53).
 
-👉 **[Use it in the browser](https://gavicode.github.io/auditor-ibs-cbs/)**: nothing leaves your computer.
+👉 **[Use it in the browser](https://gavicode.github.io/GaviTax/)**: nothing leaves your computer.
 
 **Documents:** NF-e, NFC-e, CT-e, CT-e OS, BP-e, NF3-e and national NFS-e.
 

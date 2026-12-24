@@ -1,23 +1,43 @@
-<p align="center">
-  <img src="assets/cover.png" alt="auditor-ibs-cbs · Verde Terminal cover" width="100%" />
-</p>
+<p align="center"><img src="assets/gavi/cover-pt.png" alt="GaviTax" width="100%"></p>
 
-**🇧🇷 Português** | [🇺🇸 English](README.en.md)
+<h1 align="center">GaviTax</h1>
+<p align="center"><b>Confere os novos impostos da reforma tributária (IBS/CBS) nas notas fiscais.</b></p>
 
-# Auditor IBS/CBS: confira suas notas fiscais para a reforma tributária
+<div align="center">
 
-[![CI](https://github.com/gavicode/auditor-ibs-cbs/actions/workflows/ci.yml/badge.svg)](https://github.com/gavicode/auditor-ibs-cbs/actions/workflows/ci.yml)
-[![Usar no navegador](https://img.shields.io/badge/usar%20no%20navegador-gr%C3%A1tis-1a7f5a)](https://gavicode.github.io/auditor-ibs-cbs/)
+[![CI](https://github.com/gavicode/GaviTax/actions/workflows/ci.yml/badge.svg)](https://github.com/gavicode/GaviTax/actions/workflows/ci.yml)
+[![Usar no navegador](https://img.shields.io/badge/usar%20no%20navegador-gr%C3%A1tis-1a7f5a)](https://gavicode.github.io/GaviTax/)
 ![NT](https://img.shields.io/badge/NT%202025.002--RTC-v1.53-0969da)
 ![Python](https://img.shields.io/badge/python-3.10%20a%203.13-blue)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-0-brightgreen)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
+</div>
+
+<p align="center"><a href="README.en.md">English</a> · <b>Português</b></p>
+
+<p align="center"><a href="https://gavicode.github.io/GaviTax/"><b>👉 Use agora no navegador, grátis</b></a></p>
+
+## ▶ Veja funcionando
+
+<a href="https://gavicode.github.io/assets/video/ibs.mp4"><img src="assets/gavi/demo.gif" alt="GaviTax demo" width="100%"></a>
+
+<sub>Clique para ver o vídeo completo · dados 100% fictícios</sub>
+
+## Em 30 segundos
+
+| | |
+|---|---|
+| **A dor** | A reforma tributária muda o cálculo e ninguém quer descobrir o erro na multa. |
+| **O que faz** | Auditor que lê XMLs de NF-e, CT-e e NFS-e e confere IBS/CBS. |
+| **O resultado** | Divergências apontadas antes de virarem problema. |
+| **Para quem é** | Contadores e áreas fiscais se preparando para a reforma. |
+
 Desde 2026 a nota fiscal eletrônica (NF-e, NFC-e) e os demais documentos fiscais precisam trazer o **grupo do IBS e da CBS**, com o **CST** e o **cClassTrib** certos. Errar o par de códigos, aplicar a redução da cesta básica num produto que não está na lista da lei, somar os totais com um centavo de diferença ou mandar valores que não batem faz a nota ser rejeitada pela SEFAZ ou ficar errada perante o fisco.
 
 O **Auditor IBS/CBS** lê os XMLs, um ou milhares de uma vez, e diz **o que está errado, em qual item, como corrigir e qual rejeição da SEFAZ isso causa**, citando a regra e a página da nota técnica oficial.
 
-👉 **[Usar agora no navegador](https://gavicode.github.io/auditor-ibs-cbs/)**: arraste os XMLs ou um .zip. **Nada sai do seu computador.**
+👉 **[Usar agora no navegador](https://gavicode.github.io/GaviTax/)**: arraste os XMLs ou um .zip. **Nada sai do seu computador.**
 
 **Documentos:** NF-e, NFC-e, CT-e, CT-e OS, BP-e, NF3-e e NFS-e nacional.
 **Base normativa:** NT 2025.002-RTC v1.53 (out/2026) e tabelas oficiais da calculadora da Receita Federal (base V0073).
@@ -40,9 +60,9 @@ O **Auditor IBS/CBS** lê os XMLs, um ou milhares de uma vez, e diz **o que est�
 
 | Forma | Para quem | Como |
 | :--- | :--- | :--- |
-| **Página web** | Contador, analista fiscal, qualquer pessoa | [gavicode.github.io/auditor-ibs-cbs](https://gavicode.github.io/auditor-ibs-cbs/) |
-| **Programa para Windows (.exe)** | Quem não quer instalar nada | baixe `auditor-ibs-cbs.exe` na [página de versões](https://github.com/gavicode/auditor-ibs-cbs/releases) |
-| **Linha de comando e biblioteca Python** | Devs, automações, CI | `pip install git+https://github.com/gavicode/auditor-ibs-cbs.git` |
+| **Página web** | Contador, analista fiscal, qualquer pessoa | [gavicode.github.io/auditor-ibs-cbs](https://gavicode.github.io/GaviTax/) |
+| **Programa para Windows (.exe)** | Quem não quer instalar nada | baixe `auditor-ibs-cbs.exe` na [página de versões](https://github.com/gavicode/GaviTax/releases) |
+| **Linha de comando e biblioteca Python** | Devs, automações, CI | `pip install git+https://github.com/gavicode/GaviTax.git` |
 | **API local (HTTP) e Docker** | Qualquer linguagem: Delphi, C#, Java, PHP, Node | `auditor-ibs-cbs servir` ou `docker run -p 127.0.0.1:8080:8080 ...` |
 | **Pacote JavaScript** | ERPs web, Node e TypeScript | `npm install github:gavicode/auditor-ibs-cbs` |
 | **Pacote SQL** | Dentro do banco do ERP: SQL Server, PostgreSQL, MySQL, SQLite | scripts em [`sql/`](sql/) |
@@ -173,7 +193,7 @@ Veja o [ROADMAP](ROADMAP.md): Imposto Seletivo (2027), conferência da alíquota
 
 ## Contribuir
 
-[Abra uma issue](https://github.com/gavicode/auditor-ibs-cbs/issues/new/choose) para falso alarme, caso não coberto ou explicação confusa. **Nunca anexe XMLs reais.** Veja o [guia de contribuição](CONTRIBUTING.md).
+[Abra uma issue](https://github.com/gavicode/GaviTax/issues/new/choose) para falso alarme, caso não coberto ou explicação confusa. **Nunca anexe XMLs reais.** Veja o [guia de contribuição](CONTRIBUTING.md).
 
 ## Desenvolvimento
 
