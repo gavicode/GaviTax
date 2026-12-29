@@ -2,6 +2,8 @@
 
 Obrigado por querer ajudar! Este projeto existe para a comunidade: contadores, analistas fiscais e quem desenvolve ERPs e emissores.
 
+*Issues and pull requests in English are welcome too.*
+
 ## Antes de tudo: nunca envie dados reais
 
 **Não anexe XMLs reais em issues ou pull requests.** Eles têm CNPJ, CPF, endereço e valores de clientes. Para mostrar um problema:
@@ -19,10 +21,13 @@ Obrigado por querer ajudar! Este projeto existe para a comunidade: contadores, a
 
 - A regra entra em `src/auditor_ibs_cbs/regras.py` **e** em `docs/auditor.js`, com o mesmo código `AIC-0xx`, gravidade e texto.
 - Inclua um XML fictício em `exemplos/` (gerado por `ferramentas/gerar_exemplos.py`) e regere o gabarito com `python ferramentas/gerar_esperado.py`, revisando o diff.
+- **Toda mudança de comportamento vem com teste** em `tests/`, e todo erro corrigido ganha um teste que falhava antes.
+- Mude em um ramo seu e abra o pull request para a `main`. O CI precisa passar.
 - Rode antes de abrir o PR:
 
 ```bash
 ruff check . && ruff format --check .
+bandit -q -r src                        # pip install bandit
 pytest
 node --test tests/web/paridade.test.mjs
 python ferramentas/fuzz_paridade.py /tmp/fuzz 2000 && node tests/web/fuzz.mjs /tmp/fuzz

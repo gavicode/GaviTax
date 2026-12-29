@@ -9,7 +9,7 @@ description = "Confere o IBS/CBS (reforma tributária) de NF-e, NFC-e, CT-e, BP-
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Gabriel Souza", email = "gavicoding@gmail.com" }]
+authors = [{ name = "Gabriel Souza", email = "contato@gavicode.com" }]
 keywords = ["reforma tributária", "IBS", "CBS", "NF-e", "NFC-e", "CT-e", "NFS-e", "cClassTrib", "NCM", "nota fiscal", "XML"]
 classifiers = [
   "Programming Language :: Python :: 3",

@@ -64,9 +64,9 @@ O **Auditor IBS/CBS** lê os XMLs, um ou milhares de uma vez, e diz **o que est�
 | **Programa para Windows (.exe)** | Quem não quer instalar nada | baixe `auditor-ibs-cbs.exe` na [página de versões](https://github.com/gavicode/GaviTax/releases) |
 | **Linha de comando e biblioteca Python** | Devs, automações, CI | `pip install git+https://github.com/gavicode/GaviTax.git` |
 | **API local (HTTP) e Docker** | Qualquer linguagem: Delphi, C#, Java, PHP, Node | `auditor-ibs-cbs servir` ou `docker run -p 127.0.0.1:8080:8080 ...` |
-| **Pacote JavaScript** | ERPs web, Node e TypeScript | `npm install github:gavicode/auditor-ibs-cbs` |
+| **Pacote JavaScript** | ERPs web, Node e TypeScript | `npm install github:gavicode/GaviTax` |
 | **Pacote SQL** | Dentro do banco do ERP: SQL Server, PostgreSQL, MySQL, SQLite | scripts em [`sql/`](sql/) |
-| **GitHub Action** | Testar o emissor a cada mudança | `uses: gavicode/auditor-ibs-cbs@v1` |
+| **GitHub Action** | Testar o emissor a cada mudança | `uses: gavicode/GaviTax@v1` |
 
 Todas as formas usam as mesmas tabelas e as mesmas regras. As versões Python e JavaScript são comparadas em milhares de documentos aleatórios a cada mudança, e o pacote SQL roda num PostgreSQL 16, MySQL 8 e SQL Server 2022 de verdade no CI, com resultado conferido contra o Python.
 
@@ -119,7 +119,7 @@ Confere CST e cClassTrib (existência, vigência, par e documento) e NCM × cCla
 ### GitHub Action
 
 ```yaml
-- uses: gavicode/auditor-ibs-cbs@v1
+- uses: gavicode/GaviTax@v1
   with:
     caminho: testes/notas-geradas/
     falhar-em: erro

@@ -116,7 +116,7 @@ const CEM = 100n * UM;
 export function dec(t) {
   if (t === null || t === undefined || t === "") return null;
   const s = String(t).trim();
-  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  if (s.length > 40 || !/^-?\d+(\.\d+)?$/.test(s)) return null; // mesmo limite da versão Python
   const neg = s.startsWith("-");
   const [int, fra = ""] = s.replace("-", "").split(".");
   const fr = (fra + "0".repeat(ESCALA)).slice(0, ESCALA);

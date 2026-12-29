@@ -176,6 +176,18 @@ def test_recusa_entity_mesmo_sem_doctype_no_inicio():
         ler_bytes(b"<a>" + b" " * 5000 + b'<!ENTITY x "y"></a>', "x")
 
 
+@pytest.mark.parametrize("codificacao", ["utf-8", "utf-16-le", "utf-16-be"])
+def test_recusa_doctype_em_qualquer_codificacao(codificacao):
+    xml = '\ufeff<!DOCTYPE a [<!ENTITY b "x"><!ENTITY c "&b;&b;">]><nfeProc><NFe><infNFe Id="NFe1"/></NFe></nfeProc>'
+    with pytest.raises(XMLInvalido, match="^XML com DOCTYPE"):
+        ler_bytes(xml.encode(codificacao), "x")
+
+
+def test_nota_em_utf16_sem_doctype_continua_sendo_lida():
+    xml = (EXEMPLOS / "01-correta.xml").read_text(encoding="utf-8").replace('encoding="UTF-8"', 'encoding="UTF-16"')
+    assert ler_bytes(xml.encode("utf-16"), "x").itens
+
+
 def test_recusa_arquivo_grande():
     with pytest.raises(XMLInvalido):
         ler_bytes(b"<a>" + b"x" * (TAMANHO_MAXIMO + 1) + b"</a>", "x")

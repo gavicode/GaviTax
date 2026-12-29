@@ -12,7 +12,7 @@ import os
 import urllib.request
 from pathlib import Path
 
-BASE = "https://raw.githubusercontent.com/gavicode/auditor-ibs-cbs/main/src/auditor_ibs_cbs/dados/"
+BASE = "https://raw.githubusercontent.com/gavicode/GaviTax/main/src/auditor_ibs_cbs/dados/"
 ARQUIVOS = ("tabelas-rtc.json", "ncm.json")
 LIMITE = 10 * 1024 * 1024
 FONTE_OFICIAL = "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular"
@@ -45,7 +45,8 @@ def baixar(base: str = BASE) -> dict:
     novos = {}
     for nome in ARQUIVOS:
         req = urllib.request.Request(base + nome, headers={"User-Agent": "auditor-ibs-cbs"})
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 - URL fixa do repositório
+        # endereço fixo do repositório, sempre https
+        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310  # nosec B310
             bruto = resp.read(LIMITE + 1)
         if len(bruto) > LIMITE:
             raise ValueError(f"{nome}: arquivo maior que o esperado")

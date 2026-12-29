@@ -6,9 +6,10 @@ são os que acompanham a calculadora pública da Receita Federal (pasta ``dados/
 
 from __future__ import annotations
 
-import xml.etree.ElementTree as ET
 from functools import lru_cache
 from importlib import resources
+
+from .leitor import analisar_xml
 
 # elemento raiz (sem namespace) -> (pasta, arquivo do esquema)
 ESQUEMAS = {
@@ -40,9 +41,9 @@ def _esquema(pasta: str, arquivo: str):
 def validar(conteudo: bytes) -> list[str] | None:
     """Erros de leiaute do documento (lista vazia = válido). None = tipo sem esquema disponível.
 
-    O conteúdo já deve ter passado pela checagem de segurança do leitor (sem DOCTYPE/ENTITY).
+    Usa a mesma leitura protegida do leitor: XML com DOCTYPE/ENTITY é recusado.
     """
-    raiz = ET.fromstring(conteudo)
+    raiz = analisar_xml(conteudo)
     for nome, (pasta, arquivo) in ESQUEMAS.items():
         alvo = raiz if raiz.tag.rsplit("}", 1)[-1] == nome else next((el for el in raiz.iter() if el.tag.rsplit("}", 1)[-1] == nome), None)
         if alvo is None:

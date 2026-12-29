@@ -13,13 +13,12 @@ nada é gravado em disco nem enviado para fora.
 from __future__ import annotations
 
 import json
-import tempfile
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
+from io import BytesIO
 
 from . import __version__, relatorio
-from .leitor import TAMANHO_MAXIMO, XMLInvalido, ler_bytes, percorrer
+from .leitor import TAMANHO_MAXIMO, ler_bytes, nao_lido, percorrer_zip
 from .regras import Achado, Resultado, auditar
 from .tabelas import Tabelas, carregar
 
@@ -76,11 +75,7 @@ def criar_handler(tabelas: Tabelas):
             corpo = self.rfile.read(tamanho)
             resultados = []
             if corpo[:2] == b"PK":  # .zip
-                with tempfile.TemporaryDirectory() as pasta:
-                    arq = Path(pasta) / "lote.zip"
-                    arq.write_bytes(corpo)
-                    entradas = list(percorrer([arq]))
-                for origem, conteudo in entradas:
+                for origem, conteudo in percorrer_zip(BytesIO(corpo), "lote.zip"):  # um XML por vez, sem gravar em disco
                     resultados.append(_auditar(origem.split("!", 1)[-1], conteudo, tabelas))
             else:
                 if len(corpo) > TAMANHO_MAXIMO:
@@ -98,8 +93,8 @@ def _auditar(origem: str, conteudo, tabelas: Tabelas) -> Resultado:
     else:
         try:
             return auditar(ler_bytes(conteudo, origem), tabelas)
-        except XMLInvalido as e:
-            erro = e
+        except Exception as e:  # um documento nunca para o lote
+            erro = nao_lido(e)
     r = Resultado(origem=origem)
     r.achados.append(Achado("AIC-001", "erro", "Arquivo não pôde ser lido", str(erro), "Confira se é o XML do documento fiscal, completo e sem alterações."))
     return r

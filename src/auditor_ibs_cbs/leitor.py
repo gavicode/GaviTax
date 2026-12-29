@@ -10,17 +10,21 @@ NFS-e nacional (DPS ou NFS-e autorizada).
 
 from __future__ import annotations
 
+import os
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405
 import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from typing import BinaryIO
 
 TAMANHO_MAXIMO = 20 * 1024 * 1024  # 20 MB por XML
 MAX_ARQUIVOS_ZIP = 200_000
+MAX_ALGARISMOS = 40  # o leiaute usa até 15 algarismos e 10 casas
+RECUSA_DOCTYPE = "XML com DOCTYPE/ENTITY foi recusado por segurança"
 
 # raiz de informação -> (sigla, modelo padrão, caminho do número)
 RAIZES = {
@@ -62,7 +66,7 @@ NUMERO = re.compile(r"-?\d+(\.\d+)?")
 
 def _numero(texto: str | None) -> Decimal | None:
     """Só aceita o formato do leiaute (dígitos, ponto decimal opcional); o resto vira None."""
-    if not texto or not NUMERO.fullmatch(texto):
+    if not texto or len(texto) > MAX_ALGARISMOS or not NUMERO.fullmatch(texto):
         return None
     try:
         return Decimal(texto)
@@ -374,14 +378,34 @@ def _data(texto: str | None) -> date | None:
         return None
 
 
+class _SemDoctype(ET.TreeBuilder):
+    """Para a leitura assim que o DOCTYPE começa, antes de qualquer ENTITY, em qualquer codificação."""
+
+    def doctype(self, name: str, pubid: str | None, system: str | None) -> None:
+        raise XMLInvalido(RECUSA_DOCTYPE)
+
+
+def analisar_xml(conteudo: bytes) -> ET.Element:
+    """Raiz do XML. Recusa DOCTYPE/ENTITY também em UTF-16, que a busca por texto não enxerga."""
+    if b"<!DOCTYPE" in conteudo[:4096].upper() or b"<!ENTITY" in conteudo.upper():
+        raise XMLInvalido(RECUSA_DOCTYPE)
+    # o DOCTYPE é recusado acima e no próprio parser, então nenhuma entidade é expandida
+    return ET.fromstring(conteudo, parser=ET.XMLParser(target=_SemDoctype()))  # nosec B314
+
+
+def nao_lido(erro: Exception) -> XMLInvalido:
+    """Um documento que o leitor ou as regras não conseguem processar vira erro só dele, com o tipo da falha."""
+    return erro if isinstance(erro, XMLInvalido) else XMLInvalido(f"documento fora do esperado ({type(erro).__name__})")
+
+
 def ler_bytes(conteudo: bytes, origem: str) -> Nota:
     if len(conteudo) > TAMANHO_MAXIMO:
         raise XMLInvalido("arquivo maior que 20 MB")
-    if b"<!DOCTYPE" in conteudo[:4096].upper() or b"<!ENTITY" in conteudo.upper():
-        raise XMLInvalido("XML com DOCTYPE/ENTITY foi recusado por segurança")
     try:
-        raiz = _sem_namespace(ET.fromstring(conteudo))
-    except ET.ParseError as erro:
+        raiz = _sem_namespace(analisar_xml(conteudo))
+    except XMLInvalido:
+        raise
+    except (ET.ParseError, ValueError, LookupError) as erro:  # os dois últimos: codificação desconhecida
         raise XMLInvalido(f"XML mal formado ({erro})") from None
 
     inf = None
@@ -397,7 +421,7 @@ def ler_bytes(conteudo: bytes, origem: str) -> Nota:
     sigla, modelo_padrao, caminho_numero = RAIZES[inf.tag]
     ide = inf.find("ide")
     modelo_txt = _texto(ide, "mod")
-    modelo = int(modelo_txt) if modelo_txt and modelo_txt.isdigit() else modelo_padrao
+    modelo = int(modelo_txt) if modelo_txt and modelo_txt.isdecimal() else modelo_padrao
     chave = (inf.get("Id") or "")[-44:] or None
     if not chave:
         for tag in ("chNFe", "chCTe", "chBPe", "chNF3e"):
@@ -454,43 +478,67 @@ def ler_arquivo(caminho: str | Path) -> Nota:
     return ler_bytes(caminho.read_bytes(), str(caminho))
 
 
+def _nome(caminho: str | Path) -> str:
+    """Nome que sempre dá para gravar em UTF-8, mesmo que o do arquivo não seja."""
+    return os.fsencode(caminho).decode("utf-8", "replace")
+
+
+def _ignorar(caminho: Path) -> bool:
+    """Atalho quebrado, fila (FIFO) ou dispositivo dentro da pasta: não é um arquivo para ler."""
+    return not os.path.isfile(caminho) and os.path.lexists(caminho)
+
+
 def percorrer(entradas: list[str | Path]) -> Iterator[tuple[str, bytes | Exception]]:
     """Gera (origem, conteúdo) para cada XML encontrado em arquivos, pastas e .zip."""
     for entrada in entradas:
         caminho = Path(entrada)
-        if caminho.is_dir():
-            arquivos = sorted(p for p in caminho.rglob("*") if p.is_file() and p.suffix.lower() in (".xml", ".zip"))
-            yield from percorrer(arquivos)
-        elif caminho.suffix.lower() == ".zip":
-            yield from _percorrer_zip(caminho)
-        elif caminho.is_file():
+        if os.path.isdir(caminho):
+            sem_acesso: list[OSError] = []
+            nomes = (Path(pasta, n) for pasta, _, ns in os.walk(caminho, onerror=sem_acesso.append) for n in ns)
+            yield from percorrer(sorted(p for p in nomes if p.suffix.lower() in (".xml", ".zip") and not _ignorar(p)))
+            for erro in sem_acesso:
+                yield _nome(erro.filename or caminho), erro
+        elif caminho.suffix.lower() == ".zip" and os.path.isfile(caminho):
+            yield from percorrer_zip(caminho, _nome(caminho))
+        elif os.path.isfile(caminho):
             try:
                 if caminho.stat().st_size > TAMANHO_MAXIMO:
                     raise XMLInvalido("arquivo maior que 20 MB")
-                yield str(caminho), caminho.read_bytes()
+                yield _nome(caminho), caminho.read_bytes()
             except (OSError, XMLInvalido) as erro:
-                yield str(caminho), erro
+                yield _nome(caminho), erro
+        elif os.path.lexists(caminho) or os.path.isdir(caminho.parent) and not os.access(caminho.parent, os.X_OK):
+            yield _nome(caminho), OSError(f"não deu para abrir: {_nome(caminho)}")
         else:
-            yield str(caminho), FileNotFoundError(f"não encontrado: {caminho}")
+            yield _nome(caminho), FileNotFoundError(f"não encontrado: {_nome(caminho)}")
 
 
-def _percorrer_zip(caminho: Path) -> Iterator[tuple[str, bytes | Exception]]:
+def percorrer_zip(fonte: Path | BinaryIO, nome: str) -> Iterator[tuple[str, bytes | Exception]]:
+    """Um XML por vez, lido na memória. Arquivo com senha ou estragado vira erro só dele.
+
+    A captura é ampla de propósito: um .zip estragado provoca erros de vários tipos na biblioteca
+    padrão (zlib, lzma, struct, OverflowError...), e nenhum deles pode parar o lote.
+    """
     try:
-        with zipfile.ZipFile(caminho) as arquivo_zip:
+        with zipfile.ZipFile(fonte) as arquivo_zip:
             membros = [m for m in arquivo_zip.infolist() if not m.is_dir() and m.filename.lower().endswith(".xml")]
             if len(membros) > MAX_ARQUIVOS_ZIP:
-                yield str(caminho), XMLInvalido(f"zip com mais de {MAX_ARQUIVOS_ZIP} arquivos")
+                yield nome, XMLInvalido(f"zip com mais de {MAX_ARQUIVOS_ZIP} arquivos")
                 return
             for membro in membros:
-                origem = f"{caminho}!{membro.filename}"
+                origem = f"{nome}!{membro.filename}"
                 if membro.file_size > TAMANHO_MAXIMO:
                     yield origem, XMLInvalido("arquivo maior que 20 MB")
                     continue
-                with arquivo_zip.open(membro) as f:
-                    dados = f.read(TAMANHO_MAXIMO + 1)
+                try:
+                    with arquivo_zip.open(membro) as f:
+                        dados = f.read(TAMANHO_MAXIMO + 1)
+                except Exception as erro:
+                    yield origem, XMLInvalido(f"não foi possível abrir dentro do zip ({erro})")
+                    continue
                 if len(dados) > TAMANHO_MAXIMO:
                     yield origem, XMLInvalido("arquivo maior que 20 MB")
                     continue
                 yield origem, dados
-    except (OSError, zipfile.BadZipFile) as erro:
-        yield str(caminho), XMLInvalido(f"zip inválido ({erro})")
+    except Exception as erro:
+        yield nome, XMLInvalido(f"zip inválido ({erro})")

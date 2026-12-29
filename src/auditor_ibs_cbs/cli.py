@@ -8,7 +8,7 @@ from datetime import date
 from pathlib import Path
 
 from . import __version__, relatorio
-from .leitor import XMLInvalido, ler_bytes, percorrer
+from .leitor import ler_bytes, nao_lido, percorrer
 from .regras import Achado, Resultado, auditar
 from .tabelas import carregar
 
@@ -33,13 +33,12 @@ def _auditar(args: argparse.Namespace) -> int:
             resultados.append(_falha(origem, conteudo))
             continue
         try:
-            nota = ler_bytes(conteudo, origem)
-        except XMLInvalido as erro:
-            resultados.append(_falha(origem, erro))
+            resultado = auditar(ler_bytes(conteudo, origem), tabelas)
+            if args.xsd:
+                resultado.achados.extend(_xsd(conteudo))
+        except Exception as erro:  # um documento nunca para o lote
+            resultados.append(_falha(origem, nao_lido(erro)))
             continue
-        resultado = auditar(nota, tabelas)
-        if args.xsd:
-            resultado.achados.extend(_xsd(conteudo))
         resultados.append(resultado)
 
     if not resultados:
