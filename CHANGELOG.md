@@ -1,5 +1,9 @@
 # Mudanças
 
+## Tabelas oficiais: base V0078 de 2026-12-31
+
+Atualização automática a partir da calculadora oficial da Receita Federal. Alíquotas de referência: 3 novos.
+
 ## Não publicado
 
 - **Segurança, XML em UTF-16:** a recusa de DOCTYPE/ENTITY procurava o texto em UTF-8 e deixava passar o mesmo XML em UTF-16. Agora o próprio leitor para no DOCTYPE, em qualquer codificação. A página web não era afetada, porque o leitor dela não expande entidades.

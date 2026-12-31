@@ -1,4 +1,4 @@
--- auditor-ibs-cbs: tabelas oficiais do IBS/CBS (base V0073 (2026-11-09)), dialeto postgresql.
+-- auditor-ibs-cbs: tabelas oficiais do IBS/CBS (base V0078 (2026-12-31)), dialeto postgresql.
 -- Fonte: calculadora pública da Receita Federal (licença MIT). Projeto independente, não oficial.
 -- Gerado por ferramentas/gerar_sql.py; não edite à mão.
 
@@ -13,7 +13,7 @@ CREATE TABLE ibscbs_ncm (ncm CHAR(8) NOT NULL PRIMARY KEY, descricao VARCHAR(400
 CREATE INDEX ix_ibscbs_doc ON ibscbs_cclasstrib_documento (cclasstrib, modelo);
 CREATE INDEX ix_ibscbs_ncm ON ibscbs_cclasstrib_ncm (cclasstrib);
 
-INSERT INTO ibscbs_versao (base, data_base, fonte) VALUES ('V0073', '2026-11-09', 'https://github.com/ReceitaFederal/calculadora-rtc-regime-regular');
+INSERT INTO ibscbs_versao (base, data_base, fonte) VALUES ('V0078', '2026-12-31', 'https://github.com/ReceitaFederal/calculadora-rtc-regime-regular');
 INSERT INTO ibscbs_cst (cst, descricao, inicio, fim, exige_gibscbs, exige_gred, exige_gdif) VALUES
   ('000', 'Tributação integral', '2026-01-01', NULL, 1, 0, 0),
   ('010', 'Tributação com alíquotas uniformes', '2026-01-01', NULL, 1, 0, 0),

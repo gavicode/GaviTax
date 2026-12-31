@@ -1,4 +1,4 @@
--- auditor-ibs-cbs: tabelas oficiais do IBS/CBS (base V0073 (2026-11-09)), dialeto sqlserver.
+-- auditor-ibs-cbs: tabelas oficiais do IBS/CBS (base V0078 (2026-12-31)), dialeto sqlserver.
 -- Fonte: calculadora pública da Receita Federal (licença MIT). Projeto independente, não oficial.
 -- Gerado por ferramentas/gerar_sql.py; não edite à mão.
 
@@ -13,7 +13,7 @@ CREATE TABLE ibscbs_ncm (ncm CHAR(8) NOT NULL PRIMARY KEY, descricao NVARCHAR(40
 CREATE INDEX ix_ibscbs_doc ON ibscbs_cclasstrib_documento (cclasstrib, modelo);
 CREATE INDEX ix_ibscbs_ncm ON ibscbs_cclasstrib_ncm (cclasstrib);
 
-INSERT INTO ibscbs_versao (base, data_base, fonte) VALUES (N'V0073', N'2026-11-09', N'https://github.com/ReceitaFederal/calculadora-rtc-regime-regular');
+INSERT INTO ibscbs_versao (base, data_base, fonte) VALUES (N'V0078', N'2026-12-31', N'https://github.com/ReceitaFederal/calculadora-rtc-regime-regular');
 INSERT INTO ibscbs_cst (cst, descricao, inicio, fim, exige_gibscbs, exige_gred, exige_gdif) VALUES
   (N'000', N'Tributação integral', N'2026-01-01', NULL, 1, 0, 0),
   (N'010', N'Tributação com alíquotas uniformes', N'2026-01-01', NULL, 1, 0, 0),
