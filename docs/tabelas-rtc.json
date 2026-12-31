@@ -4,10 +4,10 @@
   "autor": "Receita Federal do Brasil",
   "url": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
   "licenca": "MIT",
-  "commit": "f1eebd7ce3157423b1a6aaca7dc1d6c3395452c4",
-  "versao_base": "V0073",
-  "data_base": "2026-11-09",
-  "descricao_base": "Nova tabela de Classificações Tributárias (IT 2025.002 v.1.71), publicada em 30/10/2026."
+  "commit": "ff5ac61d7cc3a6f74165a77c855739b4d454ae28",
+  "versao_base": "V0078",
+  "data_base": "2026-12-31",
+  "descricao_base": "Antecipar IBS UF/Município e redutor de compras governamentais para 01/01/2027, conforme arts. 4º e 6º do Ato nº 29/2026, e ajustar a CBS para referência de 10,4% sem alíquota própria."
  },
  "aviso": "Dados extraídos do repositório público da Receita Federal (licença MIT). Este arquivo não é oficial.",
  "cst": {
@@ -16381,16 +16381,34 @@
    "fim": "2026-12-31"
   },
   {
+   "tributo": "CBS",
+   "percentual": 10.4,
+   "inicio": "2027-01-01",
+   "fim": "2027-12-31"
+  },
+  {
    "tributo": "IBSUF",
    "percentual": 0.1,
    "inicio": "2026-01-01",
    "fim": "2026-12-31"
   },
   {
+   "tributo": "IBSUF",
+   "percentual": 0.05,
+   "inicio": "2027-01-01",
+   "fim": "2027-12-31"
+  },
+  {
    "tributo": "IBSMun",
    "percentual": 0.0,
    "inicio": "2026-01-01",
    "fim": "2026-12-31"
+  },
+  {
+   "tributo": "IBSMun",
+   "percentual": 0.05,
+   "inicio": "2027-01-01",
+   "fim": "2027-12-31"
   }
  ],
  "anexos": {
